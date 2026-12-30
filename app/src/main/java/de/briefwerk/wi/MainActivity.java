@@ -10,6 +10,7 @@ import android.webkit.*;
 import android.widget.*;
 import org.json.*;
 import java.io.*;
+import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.*;
@@ -102,6 +103,27 @@ public final class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean save(String data){
             try{vault.put("state",data.getBytes(StandardCharsets.UTF_8));return true;}catch(Exception e){return false;}
+        }
+        @JavascriptInterface public String http(String method,String url,String headersJson,String body){
+            HttpURLConnection c=null;
+            try{
+                URL u=new URL(url);
+                c=(HttpURLConnection)u.openConnection();
+                c.setRequestMethod(method==null?"GET":method);
+                c.setConnectTimeout(20000);c.setReadTimeout(20000);
+                try{JSONObject h=new JSONObject(headersJson==null?"{}":headersJson);Iterator<String> it=h.keys();while(it.hasNext()){String k=it.next();c.setRequestProperty(k,h.optString(k));}}catch(Exception ignored){}
+                if(body!=null&&!body.isEmpty()&&(method==null||!method.equalsIgnoreCase("GET"))){
+                    c.setDoOutput(true);
+                    try(OutputStream os=c.getOutputStream()){os.write(body.getBytes(StandardCharsets.UTF_8));}
+                }
+                int code=c.getResponseCode();
+                InputStream is=code>=400?c.getErrorStream():c.getInputStream();
+                ByteArrayOutputStream baos=new ByteArrayOutputStream();
+                if(is!=null){byte[] buf=new byte[4096];int n;while((n=is.read(buf))!=-1)baos.write(buf,0,n);is.close();}
+                return new JSONObject().put("status",code).put("body",baos.toString("UTF-8")).toString();
+            }catch(Exception e){
+                try{return new JSONObject().put("status",0).put("body","").put("error",e.toString()).toString();}catch(Exception ignored){return "{}";}
+            }finally{if(c!=null)c.disconnect();}
         }
         @JavascriptInterface public void request(String action,String json){
             queue.execute(()->{

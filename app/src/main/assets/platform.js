@@ -24,6 +24,6 @@ function desktopLetter(p){
 }
 if(typeof chrome!=='undefined'&&chrome.webview&&location.origin==='https://briefwerk.invalid'){
  const host=chrome.webview.hostObjects.sync.device;
- window.Device={load:()=>host.Load(),save:s=>host.Save(s),request:(action,payload)=>{if(action==='letter'){const p=JSON.parse(payload);payload=JSON.stringify({name:p.name,base64:desktopLetter(p)})}chrome.webview.postMessage({action,payload})}};
+ window.Device={load:()=>host.Load(),save:s=>host.Save(s),http:(m,u,h,b)=>host.Http(m,u,h,b),request:(action,payload)=>{if(action==='letter'){const p=JSON.parse(payload);payload=JSON.stringify({name:p.name,base64:desktopLetter(p)})}chrome.webview.postMessage({action,payload})}};
  chrome.webview.addEventListener('message',e=>window.receive(e.data.kind,e.data.value));
 }

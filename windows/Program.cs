@@ -2,6 +2,7 @@ using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
 using System.Security.Cryptography;
 using System.Text;
+using System.Net.Http;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Runtime.InteropServices;
@@ -42,6 +43,38 @@ public sealed class Vault {
  }
  public bool Save(string value){
   try{Put("state",Encoding.UTF8.GetBytes(value));return true;}catch{return false;}
+ }
+ public string Http(string method,string url,string headersJson,string body){
+  try{
+   using var client=new HttpClient();
+   var req=new HttpRequestMessage(new HttpMethod(method??"GET"),url);
+   if(!string.IsNullOrEmpty(headersJson)){
+    using var doc=JsonDocument.Parse(headersJson);
+    foreach(var kv in doc.RootElement.EnumerateObject()) req.Headers.TryAddWithoutValidation(kv.Name,kv.Value.ToString());
+   }
+   if(!string.IsNullOrEmpty(body) && !(method??"GET").Equals("GET",StringComparison.OrdinalIgnoreCase)){
+    req.Content=new StringContent(body,Encoding.UTF8,"application/json");
+   }
+   var resp=client.SendAsync(req).GetAwaiter().GetResult();
+   var b=resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+   return JsonSerializer.Serialize(new{status=(int)resp.StatusCode,body=b});
+  }catch(Exception e){return JsonSerializer.Serialize(new{status=0,body="",error=e.ToString()});}
+ }
+ public string Http(string method,string url,string headersJson,string body){
+  try{
+   using var client=new HttpClient();
+   var req=new HttpRequestMessage(new HttpMethod(method??"GET"),url);
+   if(!string.IsNullOrEmpty(headersJson)){
+    using var doc=JsonDocument.Parse(headersJson);
+    foreach(var kv in doc.RootElement.EnumerateObject()) req.Headers.TryAddWithoutValidation(kv.Name,kv.Value.ToString());
+   }
+   if(!string.IsNullOrEmpty(body) && !(method??"GET").Equals("GET",StringComparison.OrdinalIgnoreCase)){
+    req.Content=new StringContent(body,Encoding.UTF8,"application/json");
+   }
+   var resp=client.SendAsync(req).GetAwaiter().GetResult();
+   var b=resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+   return JsonSerializer.Serialize(new{status=(int)resp.StatusCode,body=b});
+  }catch(Exception e){return JsonSerializer.Serialize(new{status=0,body="",error=e.ToString()});}
  }
 }
 sealed partial class Brief : Form {

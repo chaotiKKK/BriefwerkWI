@@ -3,7 +3,15 @@ const firebaseConfig={apiKey:"AIzaSyADrYtNnmS2aD7mn1JSVBCjyO7kiSNlpbQ",authDomai
 const cloudState=()=>state.cloud||(state.cloud={uid:'',idToken:'',refreshToken:'',expiry:0,lastSync:0,pending:false});
 let cloudTimer=0,cloudBusy=false;
 function isBrowser(){return typeof location!=='undefined' && (location.protocol==='https:'||location.protocol==='http:')}
-function cloudReady(){return isBrowser() && typeof fetch==='function' && firebaseConfig.apiKey && firebaseConfig.projectId}
+function cloudReady(){return (isBrowser()||typeof Device!=='undefined') && firebaseConfig.apiKey && firebaseConfig.projectId}
+async function cloudFetch(url,opts){
+ opts=opts||{};
+ if(typeof Device!=='undefined' && typeof Device.http==='function'){
+   const r=JSON.parse(Device.http(opts.method||'GET',url,JSON.stringify(opts.headers||{}),opts.body||''));
+   return {ok:r.status>=200&&r.status<300,status:r.status,json:async()=>JSON.parse(r.body||'{}'),text:async()=>r.body||''};
+ }
+ return fetch(url,opts);
+}
 function cloudStatusText(){const c=cloudState();if(!cloudReady())return 'Nicht verfügbar';if(!c.uid)return 'Nicht angemeldet';return 'Anonym angemeldet · '+c.uid.slice(0,8)+'… · Letzter Abgleich '+(c.lastSync?date(c.lastSync):'nie')}
 function cloudErr(j){
  const code=j&&j.error&&j.error.message?String(j.error.message):'';
@@ -21,14 +29,14 @@ async function cloudSignIn(){
  if(c.uid && c.idToken && Date.now() < c.expiry-60000) return true;
  if(c.refreshToken){
    try{
-     const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+firebaseConfig.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(c.refreshToken)});
+     const r=await cloudFetch('https://securetoken.googleapis.com/v1/token?key='+firebaseConfig.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(c.refreshToken)});
      const j=await r.json();
      if(j.id_token){c.idToken=j.id_token;c.refreshToken=j.refresh_token||c.refreshToken;c.expiry=Date.now()+Number(j.expires_in||3600)*1000;c.uid=j.user_id||c.uid;persist();return true}
      notice('Token-Erneuerung fehlgeschlagen: '+cloudErr(j));
    }catch(e){notice('Netzwerkfehler bei der Token-Erneuerung.')}
  }
  try{
-   const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+firebaseConfig.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
+   const r=await cloudFetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+firebaseConfig.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
    const j=await r.json();
    if(j.idToken){c.uid=j.localId;c.idToken=j.idToken;c.refreshToken=j.refreshToken;c.expiry=Date.now()+Number(j.expiresIn||3600)*1000;persist();return true}
    notice('Anmeldung fehlgeschlagen: '+cloudErr(j));
@@ -90,7 +98,7 @@ async function cloudPull(){
  const c=cloudState();if(!c.uid||!c.idToken)return false;
  const url='https://firestore.googleapis.com/v1/projects/'+firebaseConfig.projectId+'/databases/(default)/documents/users/'+c.uid+'/app/state?key='+firebaseConfig.apiKey;
  try{
-   const r=await fetch(url,{headers:{'Authorization':'Bearer '+c.idToken}});
+   const r=await cloudFetch(url,{headers:{'Authorization':'Bearer '+c.idToken}});
    if(r.status===404)return true;
    if(!r.ok)throw new Error('HTTP '+r.status);
    const j=await r.json();
@@ -122,7 +130,7 @@ async function cloudPush(){
  const enc=await encryptPayload(cloudPayload());
  const body={fields:{enc:{stringValue:enc},ts:{integerValue:String(Date.now())}}};
  try{
-   const r=await fetch(url+'?updateMask.fieldPaths=enc&updateMask.fieldPaths=ts',{method:'PATCH',headers:{'Authorization':'Bearer '+c.idToken,'Content-Type':'application/json'},body:JSON.stringify(body)});
+   const r=await cloudFetch(url+'?updateMask.fieldPaths=enc&updateMask.fieldPaths=ts',{method:'PATCH',headers:{'Authorization':'Bearer '+c.idToken,'Content-Type':'application/json'},body:JSON.stringify(body)});
    if(!r.ok)throw new Error('HTTP '+r.status);
    c.lastSync=Date.now();persist();return true;
  }catch(e){c.pending=true;persist();return false}

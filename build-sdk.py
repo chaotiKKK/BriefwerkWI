@@ -20,7 +20,7 @@ for name in ['classes','dex']:
 manifest=build/'AndroidManifest.xml'
 manifest.write_text((src/'AndroidManifest.xml').read_text('utf8').replace('<manifest ','<manifest package="de.briefwerk.wi" ',1),encoding='utf8')
 run(binary('aapt2'),'compile','--dir',src/'res','-o',build/'res.zip')
-run(binary('aapt2'),'link','-I',jar,'--manifest',manifest,'-A',src/'assets','--min-sdk-version','28','--target-sdk-version','36','--version-code','2','--version-name','1.1.0','-o',build/'base.apk',build/'res.zip')
+run(binary('aapt2'),'link','-I',jar,'--manifest',manifest,'-A',src/'assets','--min-sdk-version','28','--target-sdk-version','36','--version-code','3','--version-name','1.2.0','-o',build/'base.apk',build/'res.zip')
 run('javac','-encoding','UTF-8','--release','17','-classpath',jar,'-d',build/'classes',*list(src.glob('java/**/*.java')))
 run('jar','cf',build/'classes.jar','-C',build/'classes','.')
 run('java','-cp',bt/'lib'/'d8.jar','com.android.tools.r8.D8','--release','--min-api','28','--lib',jar,'--output',build/'dex',build/'classes.jar')
