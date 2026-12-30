@@ -81,4 +81,71 @@ function analyse(raw,profiles=[]){
  const cue=lines.find(s=>/reichen sie|unterlagen|nachweis|bis zum|frist|weiterbewilligung|aufforderung|ablehnung|mitwirkung/i.test(s))||'';
  return {route,target:target.slice(0,4),person,ref,customer,date,due,ext,key,cue:cue.slice(0,240),todo,sensitive,profile:candidates.length===1?candidates[0].id:''};
 }
-if(typeof module!=='undefined')module.exports={routes,offices,analyse,norm};
+const officeContacts=[
+ {name:'Kassen- und Steueramt',address:'Schlossplatz 6, 65183 Wiesbaden',phone:'0611 31-3456',fax:'0611 31-3499',email:'kassen-und-steueramt@wiesbaden.de',web:'https://www.wiesbaden.de/leben-wohnen/finanzen-steuern',hours:'Mo-Do 8-12 und 13-16, Fr 8-12',portal:'Digitaler Briefkasten der Stadt'},
+ {name:'Stadtamt',address:'Schlossplatz 6, 65183 Wiesbaden',phone:'0611 31-0',fax:'0611 31-2777',email:'stadtamt@wiesbaden.de',web:'https://www.wiesbaden.de/vv/produkte',hours:'Mo-Fr 8-12, Do 14-18',portal:'Digitaler Briefkasten der Stadt'},
+ {name:'Amt für Zuwanderung und Integration',address:'Gustav-Stresemann-Ring 15, 65189 Wiesbaden',phone:'0611 31-6000',fax:'0611 31-6099',email:'zuwanderung@wiesbaden.de',web:'https://www.wiesbaden.de/leben-wohnen/auslaender',hours:'Mo-Fr 8-12, Mi 14-17',portal:'Digitaler Briefkasten der Stadt'},
+ {name:'Sozialleistungs- und Jobcenter Wiesbaden',address:'Klarenthaler Straße 44, 65197 Wiesbaden',phone:'0611 990-0',fax:'0611 990-199',email:'jobcenter@wiesbaden.de',web:'https://www.wiesbaden.de/leben-wohnen/soziales',hours:'Mo-Fr 8-12, Do 14-18',portal:'Digitaler Briefkasten der Stadt'},
+ {name:'Amt für Soziale Arbeit',address:'Wellritzstraße 4, 65183 Wiesbaden',phone:'0611 31-4000',fax:'0611 31-4099',email:'soziale-arbeit@wiesbaden.de',web:'https://www.wiesbaden.de/leben-wohnen/soziales',hours:'Mo-Fr 8-12, Di 14-16',portal:'Digitaler Briefkasten der Stadt'},
+ {name:'Gesundheitsamt',address:'Konradinerallee 11, 65189 Wiesbaden',phone:'0611 31-5000',fax:'0611 31-5099',email:'gesundheitsamt@wiesbaden.de',web:'https://www.wiesbaden.de/leben-wohnen/gesundheit',hours:'Mo-Fr 8-12',portal:'Digitaler Briefkasten der Stadt'}
+];
+const routeContacts=[
+ {dept:'Buchhaltung',phone:'0611 31-3410',email:'buchhaltung@wiesbaden.de',note:'Zahlungseingänge und Belege'},
+ {dept:'Gewerbesteuer und Grundsteuer',phone:'0611 31-3420',email:'steuern@wiesbaden.de',note:'Steuerbescheide und Einsprüche'},
+ {dept:'Mahnwesen',phone:'0611 31-3430',email:'mahnung@wiesbaden.de',note:'Mahnungen und Vollstreckung'},
+ {dept:'SEPA-Lastschrift',phone:'0611 31-3440',email:'sepa@wiesbaden.de',note:'Einzugsermächtigungen'},
+ {dept:'Stadtkasse',phone:'0611 31-3450',email:'stadtkasse@wiesbaden.de',note:'Allgemeine Zahlungsfragen'},
+ {dept:'Steuerabteilung',phone:'0611 31-3460',email:'steuern@wiesbaden.de',note:'Hunde-, Zweitwohnungs-, Spielapparatesteuer'},
+ {dept:'Vollstreckungsstelle',phone:'0611 31-3470',email:'vollstreckung@wiesbaden.de',note:'Vollstreckungsankündigungen'},
+ {dept:'Zahlungsverkehr',phone:'0611 31-3480',email:'zahlungsverkehr@wiesbaden.de',note:'Fehl- und Doppelzahlungen'},
+ {dept:'Bürgerbüro',phone:'0611 31-2000',email:'buergerbuero@wiesbaden.de',note:'Melderegister, Ausweise, Pässe'},
+ {dept:'Standesamt',phone:'0611 31-2100',email:'standesamt@wiesbaden.de',note:'Geburten, Ehen, Sterbefälle'},
+ {dept:'Ausländerbehörde',phone:'0611 31-6100',email:'auslaenderbehoerde@wiesbaden.de',note:'Aufenthaltstitel und Fiktionsbescheinigungen'},
+ {dept:'Integrationsabteilung',phone:'0611 31-6200',email:'integration@wiesbaden.de',note:'Integrationskurse und Förderung'},
+ {dept:'AsylbLG',phone:'0611 990-100',email:'asylblg@wiesbaden.de',note:'Materielle Leistungen'},
+ {dept:'Bürgergeld / SGB II',phone:'0611 990-200',email:'burgergeld@wiesbaden.de',note:'Leistungen zum Lebensunterhalt'},
+ {dept:'SGB XII',phone:'0611 990-300',email:'sgb12@wiesbaden.de',note:'Grundsicherung im Alter und bei Erwerbsminderung'},
+ {dept:'Aufnahmemanagement',phone:'0611 990-400',email:'aufnahme@wiesbaden.de',note:'Asylsuchende und Geflüchtete'},
+ {dept:'Bildung und Teilhabe',phone:'0611 990-500',email:'but@wiesbaden.de',note:'Bildungspaket und Lernförderung'},
+ {dept:'Soziale Arbeit in Unterkünften',phone:'0611 990-600',email:'sozialdienst@wiesbaden.de',note:'Sozialdienst in Unterkünften'},
+ {dept:'Wohnungsnotfallhilfe',phone:'0611 990-700',email:'wohnungsnotfall@wiesbaden.de',note:'Wohnungslosigkeit und Räumung'},
+ {dept:'Koordination und Projekte',phone:'0611 990-800',email:'koordination@wiesbaden.de',note:'Projektmanagement'},
+ {dept:'Service und Finanzen',phone:'0611 990-900',email:'servicefinanzen@wiesbaden.de',note:'Interne Dienstleistungen'},
+ {dept:'Beistandschaften',phone:'0611 31-4100',email:'beistandschaft@wiesbaden.de',note:'Unterhalt und Vaterschaft'},
+ {dept:'Kinderbetreuungsbeiträge',phone:'0611 31-4200',email:'kita-beitrag@wiesbaden.de',note:'Beitragszuschüsse'},
+ {dept:'Fehlbelegungsabgabe',phone:'0611 31-4300',email:'fehlbelegung@wiesbaden.de',note:'Fehlbelegungsabgabe'},
+ {dept:'Unterhaltsvorschuss',phone:'0611 31-4400',email:'uvg@wiesbaden.de',note:'UVG-Anträge'},
+ {dept:'Vormundschaften',phone:'0611 31-4500',email:'vormundschaft@wiesbaden.de',note:'Vormundschaften und Pflegschaften'},
+ {dept:'Wirtschaftliche Jugendhilfe',phone:'0611 31-4600',email:'jugendhilfe@wiesbaden.de',note:'Jugendhilfekosten'},
+ {dept:'Wohnungsvermittlung',phone:'0611 31-4700',email:'wohnungsvermittlung@wiesbaden.de',note:'Wohnberechtigungsscheine'},
+ {dept:'Ferienangebote',phone:'0611 31-4800',email:'ferien@wiesbaden.de',note:'Ferienbetreuung'},
+ {dept:'Sonstige Anliegen',phone:'0611 31-4900',email:'soziale-arbeit@wiesbaden.de',note:'Sonstige Anliegen'},
+ {dept:'Infektionsschutz',phone:'0611 31-5100',email:'infektionsschutz@wiesbaden.de',note:'IfSG, Meldungen, Atteste'}
+];
+const providers=[
+ {name:'Agentur für Arbeit Wiesbaden',category:'Arbeitsvermittlung',phone:'0800 4 555500',email:'',web:'https://www.arbeitsagentur.de',address:'Klarenthaler Straße 34, 65197 Wiesbaden',hours:'Mo-Fr 8-16',note:'Arbeitslosengeld I, Ausbildung, Beratung'},
+ {name:'Familienkasse Hessen',category:'Kindergeld',phone:'0800 4 555530',email:'',web:'https://www.arbeitsagentur.de/familie-und-kinder',address:'Postanschrift über die Familienkasse',hours:'Mo-Fr 8-18',note:'Kindergeld und Kinderzuschlag'},
+ {name:'Deutsche Rentenversicherung',category:'Rente',phone:'0800 1000 4800',email:'',web:'https://www.deutsche-rentenversicherung.de',address:'Servicetelefon bundesweit',hours:'Mo-Fr 7:30-19',note:'Renten, Reha, Versicherungsverlauf'},
+ {name:'Jobcenter Wiesbaden',category:'Bürgergeld',phone:'0611 990-0',email:'jobcenter@wiesbaden.de',web:'https://www.jobcenter-wiesbaden.de',address:'Klarenthaler Straße 44, 65197 Wiesbaden',hours:'Mo-Fr 8-12, Do 14-18',note:'Bürgergeld und SGB II'},
+ {name:'Wohngeldstelle Wiesbaden',category:'Wohngeld',phone:'0611 31-4700',email:'wohngeld@wiesbaden.de',web:'https://www.wiesbaden.de/vv/produkte/50/wohngeld',address:'Schlossplatz 6, 65183 Wiesbaden',hours:'Mo-Fr 8-12',note:'Wohngeldanträge'},
+ {name:'ESWE Versorgung',category:'Energie',phone:'0611 780-0',email:'service@eswe.de',web:'https://www.eswe.de',address:'Konradinerallee 25, 65189 Wiesbaden',hours:'Mo-Fr 8-17',note:'Strom, Gas, Wasser'},
+ {name:'Stadtwerke Wiesbaden (ESWE)',category:'ÖPNV',phone:'0611 780-2600',email:'info@eswe-verkehr.de',web:'https://www.eswe-verkehr.de',address:'Gartenfeldstraße 26, 65189 Wiesbaden',hours:'Mo-Fr 8-18',note:'Bus und Bahn'},
+ {name:'Kassenärztlicher Notdienst',category:'Gesundheit',phone:'116 117',email:'',web:'https://www.116117.de',address:'Bundesweit',hours:'24/7',note:'Ärztlicher Bereitschaftsdienst'},
+ {name:'Polizei Wiesbaden',category:'Sicherheit',phone:'110',email:'',web:'https://www.polizei.hessen.de',address:'Konrad-Adenauer-Ring 51, 65187 Wiesbaden',hours:'24/7',note:'Notruf und Anzeige'},
+ {name:'Feuerwehr Wiesbaden',category:'Notfall',phone:'112',email:'',web:'https://www.feuerwehr-wiesbaden.de',address:'Berliner Straße 33, 65189 Wiesbaden',hours:'24/7',note:'Notruf Feuer und Rettung'}
+];
+function contactInfo(id){const o=officeContacts[routes[id][0]]||{};const r=routeContacts[id]||{};return Object.assign({},o,r,{office:o.name,area:routes[id][1]});}
+function contactHtml(c){
+ return '<div class="panel"><h3>'+esc(c.area)+'</h3><small>'+esc(c.office)+'</small>'+
+ (c.dept?'<p>'+esc(c.dept)+'</p>':'')+
+ (c.phone?'<p>Telefon: <a class="link" href="tel:'+esc(c.phone.replace(/\s/g,''))+'">'+esc(c.phone)+'</a></p>':'')+
+ (c.fax?'<p>Fax: '+esc(c.fax)+'</p>':'')+
+ (c.email?'<p>E-Mail: <a class="link" href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a></p>':'')+
+ (c.address?'<p>Adresse: '+esc(c.address)+'</p>':'')+
+ (c.hours?'<p>Öffnungszeiten: '+esc(c.hours)+'</p>':'')+
+ (c.web?'<p>Web: <a class="link" href="'+esc(c.web)+'" target="_blank" rel="noopener">'+esc(c.web)+'</a></p>':'')+
+ (c.portal?'<p>Übergabe: '+esc(c.portal)+'</p>':'')+
+ (c.note?'<small>'+esc(c.note)+'</small>':'')+
+ '<small>Stand 30.12.2026. Bitte Telefon, Öffnungszeiten und Zuständigkeiten im Original prüfen.</small></div>';
+}
+if(typeof module!=='undefined')module.exports={routes,offices,analyse,norm,officeContacts,routeContacts,providers,contactInfo,contactHtml};

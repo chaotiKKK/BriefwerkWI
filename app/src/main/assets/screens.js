@@ -83,7 +83,7 @@ function reviewView(){
  hint('Im Portal das Alter selbst bestätigen. Bei Empfänger und Kontaktdaten jeweils „Übernehmen“ antippen. Ohne Nutzerkonto fortfahren, Dateien im Uploadfeld freigeben und erst nach Kontrolle selbst absenden.')+
  hint('Für Nachweise und Dokumente. Die Annahme eines Antrags ist damit nicht gesichert. Prüfe etwaige Formvorgaben, Originale und Fristen.',true)+
  check('approved','Ich habe Person, Ziel, Text und Dateiauswahl geprüft.')+
- btn('send','Stadtportal öffnen','send')+link('browser','Alternativ im Browser öffnen')+
+ btn('send','Stadtportal öffnen','send')+link('browser','Alternativ im Browser öffnen')+link('contacts','Kontakt und Öffnungszeiten','phone')+
  fine('Im Browser werden keine Daten automatisch übernommen. Gewünschte Dateien zuvor aus der Ablage exportieren.');
 }
 function scannerView(){
@@ -110,3 +110,4 @@ Object.assign(views,{
  crop:()=>title('Seite ausrichten')+'<p>Ziehe die vier Punkte auf die Blattecken.</p><canvas id="crop" style="display:block;max-height:53vh;max-width:100%;margin:auto;touch-action:none"></canvas>'+grid(link('rotate','Drehen','undo'),link('reset','Ganzes Foto'))+field('mode','Bildmodus',mode,'Farbe;Graustufen;Kontrast')+btn('acceptPage','Seite übernehmen','check'),
  finish:()=>title('Eingang dokumentieren')+hint('Das Öffnen des Portals belegt keinen Versand. Bei unklarem Ausgang vor einem neuen Versuch den Eingang prüfen.',true)+field('status','Eigener Versandvermerk',d.status,'Entwurf;Ausgang unklar;Eingang selbst bestätigt')+field('receipt','Eingangsnummer oder Vermerk',d.receipt,'long')+d.proofs.map(id=>get(id)?docRow(get(id)):'').join('')+alt('receipt','Beleg aus Dateien hinzufügen','up')+'<div class="space"></div>'+btn('complete','Vermerk speichern','check')
 });
+Object.assign(views,{contacts:()=>title('Kontakte der Ämter und Dienstleister')+hint('Telefon, E-Mail, Adresse und Öffnungszeiten. Stand 30.12.2026. Bitte im Original prüfen.')+group('Ämter')+offices.map((o,i)=>'<details><summary>'+esc(o)+'</summary>'+routes.map(([of,l],id)=>of===i?contactHtml(contactInfo(id)):'').join('')+'</details>').join('')+group('Dienstleister')+providers.map(p=>'<div class="panel"><h3>'+esc(p.name)+'</h3><small>'+esc(p.category)+'</small>'+(p.phone?'<p>Telefon: <a class="link" href="tel:'+esc(p.phone.replace(/\s/g,''))+'">'+esc(p.phone)+'</a></p>':'')+(p.email?'<p>E-Mail: <a class="link" href="mailto:'+esc(p.email)+'">'+esc(p.email)+'</a></p>':'')+(p.address?'<p>Adresse: '+esc(p.address)+'</p>':'')+(p.hours?'<p>Öffnungszeiten: '+esc(p.hours)+'</p>':'')+(p.web?'<p>Web: <a class="link" href="'+esc(p.web)+'" target="_blank" rel="noopener">'+esc(p.web)+'</a></p>':'')+(p.note?'<small>'+esc(p.note)+'</small>':'')+'</div>').join('')});

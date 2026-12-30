@@ -168,6 +168,7 @@ async function action(code){
  case 'themes':go('themes');break;
  case 'theme':state.theme=v;refresh();break;
  case 'about':go('about');break;
+ case 'contacts':go('contacts');break;
  case 'licence':
   go('licence');$('#license').textContent=await (await fetch('Notices.txt')).text()+'\n\n'+await (await fetch('Apache.txt')).text();break;
  case 'back':goBack();break;

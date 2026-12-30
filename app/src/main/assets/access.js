@@ -78,7 +78,7 @@ function voiceCommand(raw){
   }
  }
  if(q==='weiter'&&inputs().length&&['wizard','profile','correct'].includes(scr))return pickInput(1);
- const direct={'startseite':'nav:home','antrag starten':'nav:forms','vorgange':'nav:drafts','personen':'nav:profiles','ablage':'nav:library','vorlagen':'nav:forms','fristen':'deadlines','zuruck':'back','datei offnen':'open','brief scannen':'camera','nachricht schreiben':'new'};
+ const direct={'startseite':'nav:home','antrag starten':'nav:forms','vorgange':'nav:drafts','personen':'nav:profiles','ablage':'nav:library','vorlagen':'nav:forms','fristen':'deadlines','kontakte':'contacts','zuruck':'back','datei offnen':'open','brief scannen':'camera','nachricht schreiben':'new'};
  const next={home:'camera',crop:'acceptPage',scanner:'makepdf',detect:'template:'+d?.info?.key,attachments:'back',edit:'review',view:'answer'};
  let code=direct[q]||(q==='weiter'?next[scr]:null);
  if(scr==='forms'&&['burgergeld','weiterbewilligung','darlehen','kindergeld'].includes(q))code=(formMode?'template:':'start:')+({burgergeld:'new',weiterbewilligung:'renew',darlehen:'loan',kindergeld:'kg'})[q];
@@ -90,7 +90,7 @@ function voiceCommand(raw){
   const found=buttons().filter(b=>norm((b.querySelector('.grow')?.firstChild?.textContent||b.textContent).replace(/^\d+/,''))===q);
   if(found.length===1)code=found[0].dataset.act
  }
- const allowed=/^(back|scanNew|identityOpen|identityCamera|idscan|identityExisting|identityDoc|camera|photo|open|new|correct|wizard|switch|picker|themes|access|deadlines|compose|answer|view|resume|route|template|start|nav|review|attachments|toggle|acceptPage|makepdf|next|prev|nextScan|prevScan|rotate|reset|zoom|addprofile|attachOpen|attachScan|theme|fulltext|compare|finish|inquire)(:|$)/;
+ const allowed=/^(back|scanNew|identityOpen|identityCamera|idscan|identityExisting|identityDoc|camera|photo|open|new|correct|wizard|switch|picker|themes|contacts|access|deadlines|compose|answer|view|resume|route|template|start|nav|review|attachments|toggle|acceptPage|makepdf|next|prev|nextScan|prevScan|rotate|reset|zoom|addprofile|attachOpen|attachScan|theme|fulltext|compare|finish|inquire)(:|$)/;
  if(!code||!allowed.test(code)||(['scanner','crop'].includes(scr)&&/^(nav|open|new|deadlines)/.test(code)))return respond('Bitte wähle eine sichtbare Aktion. Senden und Löschen bestätigst du selbst.');
  action(code).catch(()=>notice('Bitte die Aktion manuell prüfen.'));
 }

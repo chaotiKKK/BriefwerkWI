@@ -16,7 +16,8 @@ paint:'M12 3a9 9 0 0 0 0 18h1a2 2 0 0 0 1-4q-2-3 2-3h2c6 0 3-11-6-11z M7 10h.2m3
 lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',
 camera:'M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
 undo:'M4 4v6h6M4 10a8 8 0 1 1 1 7',
-close:'M5 5l14 14m0-14L5 19'};
+close:'M5 5l14 14m0-14L5 19',
+phone:'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.8.4 3.6 1.2 4.3a2 2 0 0 1-.4 2.2L9 11.1a16 16 0 0 0 6 6l.9-1a2 2 0 0 1 2.2-.4c.7.8 2.5 1.1 4.3 1.2a2 2 0 0 1 1.7 2z'};
 function icon(key,w=22){return `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`}
 function skyline(){
  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
