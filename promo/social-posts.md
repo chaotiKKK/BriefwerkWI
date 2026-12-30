@@ -1,7 +1,7 @@
 # Werbetexte für X und TikTok
 
 Fertige Texte und Bildideen für die Veröffentlichung von Briefwerk WI 1.1.0.
-Bilder liegen im selben Ordner: `x-preview.png` (1200 × 675) und `tiktok-cover.png` (1080 × 1920).
+Bilder und Video liegen im selben Ordner: `x-preview.png` (1200 × 675), `tiktok-cover.png` (1080 × 1920) und `tiktok-video.mp4` (13,6 s, 1080 × 1920, ohne Ton – in TikTok einfach Musik hinzufügen).
 
 ## X (Twitter)
 
@@ -58,6 +58,10 @@ Brief vom Amt bekommen und keine Ahnung, wie du antworten sollst? 📬 Briefwerk
 
 #Wiesbaden #Behördenpost #Jobcenter #Bürgergeld #Wohngeld #AppTipp #Selbsthilfe
 ```
+
+### Fertiges Video
+
+`promo/tiktok-video.mp4` direkt in TikTok hochladen, Musik in der App hinzufügen und den Beitragstext oben verwenden. Alternativ lässt sich das Video nach dieser Idee neu schneiden:
 
 ### Videoidee (15–20 Sekunden, Hochformat)
 
