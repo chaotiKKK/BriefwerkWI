@@ -19,6 +19,7 @@ function change(e){
  if(k==='text'){get(docId).text=value}
  else if(k==='rename')return;
  else if(part==='p')profile[id]=value;
+ else if(part==='cloud'){const cc=state.cloud||(state.cloud={});cc[id]=value;persist();return}
  else if(part==='ba'){if(!baDraft)baDraft={};baDraft[id]=value;return}
  else{
   if(!d)return;

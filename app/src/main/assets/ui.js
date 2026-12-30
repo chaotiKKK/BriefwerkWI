@@ -26,7 +26,7 @@ function field(k,l,v='',type='text',ph=''){
  const e=esc(v),a=`data-key="${esc(k)}" placeholder="${esc(ph)}" autocomplete="off"`;
  const control=type.includes(';')?`<select ${a}><option value="">Bitte auswählen</option>${type.split(';').map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`:
  type==='long'||type==='big'?`<textarea ${a} rows="${type==='big'?11:3}" maxlength="${k==='text'?45000:14000}">${e}</textarea>`:
- `<input ${a} value="${e}" maxlength="240" type="${['date','email','tel'].includes(type)?type:'text'}" inputmode="${['number','count'].includes(type)?'numeric':type==='eur'?'decimal':type==='email'?'email':'text'}">`;
+ `<input ${a} value="${e}" maxlength="240" type="${['date','email','tel','password'].includes(type)?type:'text'}" inputmode="${['number','count'].includes(type)?'numeric':type==='eur'?'decimal':type==='email'?'email':'text'}">`;
  return `<label>${esc(l)}${control}</label>`
 }
 const search=l=>`<input type="search" aria-label="${l}" placeholder="${l}" id="filter"><div class="space"></div>`;

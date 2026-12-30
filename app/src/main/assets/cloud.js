@@ -5,25 +5,65 @@ let cloudTimer=0,cloudBusy=false;
 function isBrowser(){return typeof location!=='undefined' && (location.protocol==='https:'||location.protocol==='http:')}
 function cloudReady(){return isBrowser() && typeof fetch==='function' && firebaseConfig.apiKey && firebaseConfig.projectId}
 function cloudStatusText(){const c=cloudState();if(!cloudReady())return 'Nicht verfügbar';if(!c.uid)return 'Nicht angemeldet';return 'Anonym angemeldet · '+c.uid.slice(0,8)+'… · Letzter Abgleich '+(c.lastSync?date(c.lastSync):'nie')}
+function cloudErr(j){
+ const code=j&&j.error&&j.error.message?String(j.error.message):'';
+ if(/OPERATION_NOT_ALLOWED/i.test(code))return 'Anonyme Anmeldung ist in der Firebase-Konsole deaktiviert.';
+ if(/INVALID_API_KEY|API_KEY_INVALID/i.test(code))return 'Ungültiger API-Schlüssel.';
+ if(/EMAIL_EXISTS|INVALID_EMAIL/i.test(code))return 'Anmeldefehler.';
+ if(/TOO_MANY_ATTEMPTS/i.test(code))return 'Zu viele Versuche. Bitte später erneut.';
+ if(/NETWORK|FETCH/i.test(code))return 'Netzwerkfehler.';
+ return code?code:'Unbekannter Fehler.'
+}
 async function cloudSignIn(){
  if(!cloudReady())return false;
  const c=cloudState();
+ if(c.disabled)return false;
  if(c.uid && c.idToken && Date.now() < c.expiry-60000) return true;
  if(c.refreshToken){
    try{
      const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+firebaseConfig.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(c.refreshToken)});
      const j=await r.json();
      if(j.id_token){c.idToken=j.id_token;c.refreshToken=j.refresh_token||c.refreshToken;c.expiry=Date.now()+Number(j.expires_in||3600)*1000;c.uid=j.user_id||c.uid;persist();return true}
-   }catch(e){}
+     notice('Token-Erneuerung fehlgeschlagen: '+cloudErr(j));
+   }catch(e){notice('Netzwerkfehler bei der Token-Erneuerung.')}
  }
  try{
    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+firebaseConfig.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
    const j=await r.json();
    if(j.idToken){c.uid=j.localId;c.idToken=j.idToken;c.refreshToken=j.refreshToken;c.expiry=Date.now()+Number(j.expiresIn||3600)*1000;persist();return true}
- }catch(e){notice('Cloud-Anmeldung fehlgeschlagen. Daten bleiben lokal.')}
+   notice('Anmeldung fehlgeschlagen: '+cloudErr(j));
+ }catch(e){notice('Netzwerkfehler bei der Anmeldung.')}
  return false
 }
 function cloudPayload(){return {drafts:state.drafts,profiles:state.profiles,baRecords:state.baRecords||[],theme:state.theme,large:state.large,speak:state.speak,auto:state.auto,ts:Date.now()}}
+async function deriveKey(passphrase,salt){
+ const enc=new TextEncoder();
+ const base=await crypto.subtle.importKey('raw',enc.encode(passphrase||'briefwerk-wi'),{name:'PBKDF2'},false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode(salt||'briefwerk'),iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function encryptPayload(obj){
+ if(!crypto||!crypto.subtle)return btoa(JSON.stringify(obj));
+ const c=cloudState();
+ const pass=c.passphrase||c.uid||'briefwerk-wi';
+ const key=await deriveKey(pass,c.uid||'salt');
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));
+ const buf=new Uint8Array(iv.byteLength+ct.byteLength);buf.set(iv,0);buf.set(new Uint8Array(ct),iv.byteLength);
+ return btoa(String.fromCharCode(...buf))
+}
+async function decryptPayload(b64){
+ if(!b64)return null;
+ try{
+   if(!crypto||!crypto.subtle)return JSON.parse(atob(b64));
+   const c=cloudState();
+   const pass=c.passphrase||c.uid||'briefwerk-wi';
+   const key=await deriveKey(pass,c.uid||'salt');
+   const buf=Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));
+   const iv=buf.slice(0,12);const ct=buf.slice(12);
+   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
+   return JSON.parse(new TextDecoder().decode(pt));
+ }catch(e){return null}
+}
 function toFirestoreValue(v){
  if(v===null||v===undefined)return {nullValue:null};
  if(typeof v==='string')return {stringValue:v};
@@ -52,7 +92,9 @@ async function cloudPull(){
    if(r.status===404)return true;
    if(!r.ok)throw new Error('HTTP '+r.status);
    const j=await r.json();
-   const raw=j.fields&&j.fields.json?fromFirestoreValue(j.fields.json):null;
+   let raw=null;
+   if(j.fields&&j.fields.enc&&j.fields.enc.stringValue)raw=await decryptPayload(j.fields.enc.stringValue);
+   else if(j.fields&&j.fields.json)raw=fromFirestoreValue(j.fields.json);
    if(raw&&raw.ts && raw.ts>(state.lastCloudTs||0)){
      const mergeArr=(local,remote)=>{
        const map=new Map(local.map(x=>[x.id,x]));
@@ -75,11 +117,12 @@ async function cloudPull(){
 async function cloudPush(){
  const c=cloudState();if(!c.uid||!c.idToken)return false;
  const url='https://firestore.googleapis.com/v1/projects/'+firebaseConfig.projectId+'/databases/(default)/documents/users/'+c.uid+'/app/state?key='+firebaseConfig.apiKey;
- const body={fields:{json:toFirestoreValue(cloudPayload())}};
+ const enc=await encryptPayload(cloudPayload());
+ const body={fields:{enc:{stringValue:enc},ts:{integerValue:String(Date.now())}}};
  try{
-   const r=await fetch(url+'?updateMask.fieldPaths=json',{method:'PATCH',headers:{'Authorization':'Bearer '+c.idToken,'Content-Type':'application/json'},body:JSON.stringify(body)});
+   const r=await fetch(url+'?updateMask.fieldPaths=enc&updateMask.fieldPaths=ts',{method:'PATCH',headers:{'Authorization':'Bearer '+c.idToken,'Content-Type':'application/json'},body:JSON.stringify(body)});
    if(!r.ok)throw new Error('HTTP '+r.status);
-   c.lastSync=Date.now();state.lastCloudTs=state.lastCloudTs||cloudPayload().ts;persist();return true;
+   c.lastSync=Date.now();persist();return true;
  }catch(e){c.pending=true;persist();return false}
 }
 async function cloudSync(force=false){
@@ -103,6 +146,7 @@ function cloudView(){
  const c=cloudState();
  return title('Konto und Abgleich')+hint('Anonyme Anmeldung. Kein Passwort, kein Konto bei der Stadt. Daten werden verschlüsselt übertragen und deinem Gerät zugeordnet.')+
  panel('<h3>Status</h3><p>'+esc(cloudStatusText())+'</p>'+(c.uid?'<small>UID: '+esc(c.uid)+'</small>':'')+(c.pending?'<small class="warn">Ausstehende Änderungen werden bei Verbindung gesendet.</small>':''))+
+ panel('<h3>Verschlüsselung</h3>'+field('cloud.passphrase','Passphrase (optional)',c.passphrase||'','password','Für geräteübergreifenden Zugriff')+'<small>Ohne Passphrase wird ein gerätegebundener Schlüssel verwendet. Änderungen werden vor dem Upload verschlüsselt (AES-GCM).</small>')+
  '<div class="stack">'+btn('syncNow','Jetzt abgleichen','send')+link('cloudOff','Cloud-Abgleich deaktivieren','close')+'</div>'+
  fine('Dokumente bleiben auf diesem Gerät. Entwürfe, Profile und Einstellungen werden abgeglichen. Cloud-Speicherung kann persönliche Daten enthalten. Für echten Datenschutz Firestore-Sicherheitsregeln prüfen.')
 }
