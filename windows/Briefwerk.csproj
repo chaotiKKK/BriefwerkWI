@@ -8,7 +8,7 @@
   <SelfContained>true</SelfContained>
   <PublishSingleFile>false</PublishSingleFile>
   <AssemblyName>Briefwerk-WI</AssemblyName>
-  <Version>1.1.0</Version>
+  <Version>1.2.0</Version>
   <ImplicitUsings>enable</ImplicitUsings>
   <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
   <DebugType>none</DebugType>
