@@ -39,13 +39,14 @@ function cloudPayload(){return {drafts:state.drafts,profiles:state.profiles,baRe
 async function deriveKey(passphrase,salt){
  const enc=new TextEncoder();
  const base=await crypto.subtle.importKey('raw',enc.encode(passphrase||'briefwerk-wi'),{name:'PBKDF2'},false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode(salt||'briefwerk'),iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode(salt||'briefwerk-wi-v1'),iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
 }
 async function encryptPayload(obj){
  if(!crypto||!crypto.subtle)return btoa(JSON.stringify(obj));
  const c=cloudState();
  const pass=c.passphrase||c.uid||'briefwerk-wi';
- const key=await deriveKey(pass,c.uid||'salt');
+ const salt=c.passphrase?'briefwerk-wi-v1':(c.uid||'salt');
+ const key=await deriveKey(pass,salt);
  const iv=crypto.getRandomValues(new Uint8Array(12));
  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));
  const buf=new Uint8Array(iv.byteLength+ct.byteLength);buf.set(iv,0);buf.set(new Uint8Array(ct),iv.byteLength);
@@ -57,7 +58,8 @@ async function decryptPayload(b64){
    if(!crypto||!crypto.subtle)return JSON.parse(atob(b64));
    const c=cloudState();
    const pass=c.passphrase||c.uid||'briefwerk-wi';
-   const key=await deriveKey(pass,c.uid||'salt');
+   const salt=c.passphrase?'briefwerk-wi-v1':(c.uid||'salt');
+   const key=await deriveKey(pass,salt);
    const buf=Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));
    const iv=buf.slice(0,12);const ct=buf.slice(12);
    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
