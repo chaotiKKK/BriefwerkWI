@@ -1,11 +1,11 @@
 <div align="center">
-  <img src="docs/banner.png" alt="Briefwerk WI – Deine Post. Deine Antwort. Behördenpost in Wiesbaden lesen, verstehen und selbst beantworten." width="100%">
+  <img src="docs/banner.png" alt="Briefwerk WI – Brief rein. Antwort raus. Behördenpost in Wiesbaden: Ein Foto genügt, Briefwerk füllt Angaben und Antworttext vor." width="100%">
 </div>
 
 # Briefwerk WI
 
-**Deine Post. Deine Antwort.**
-Briefwerk hilft dir auf Android und Windows, Behördenpost aus Wiesbaden zu lesen, zu verstehen und in wenigen Schritten selbst zu beantworten. Du prüfst alle Angaben und entscheidest selbst über den Versand.
+**Brief rein. Antwort raus.**
+Briefwerk hilft dir auf Android und Windows, Behördenpost aus Wiesbaden in wenigen Schritten selbst zu beantworten: **Ein Foto mit dem Handy genügt.** Briefwerk erkennt Fristen, füllt alle Angaben und deinen Antworttext vor und führt dich digital durch die Übergabe. Du prüfst und sendest selbst.
 
 <p align="center">
   <a href="https://github.com/chaotiKKK/BriefwerkWI/releases/latest/download/Briefwerk-WI.apk"><img src="https://img.shields.io/badge/Android%20APK-herunterladen-073E3B?style=for-the-badge&logo=android&logoColor=D1F6B6" alt="Android-APK herunterladen"></a>
@@ -14,6 +14,7 @@ Briefwerk hilft dir auf Android und Windows, Behördenpost aus Wiesbaden zu lese
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/1%20Foto-gen%C3%BCgt-073E3B?style=flat-square" alt="Ein Foto genügt">
   <img src="https://img.shields.io/badge/Android-ab%209-073E3B?style=flat-square" alt="Android ab 9">
   <img src="https://img.shields.io/badge/Windows-10%20%26%2011%20x64-073E3B?style=flat-square" alt="Windows 10 und 11 x64">
   <img src="https://img.shields.io/badge/19-Vorlagen-073E3B?style=flat-square" alt="19 Vorlagen">
@@ -29,23 +30,24 @@ Briefwerk hilft dir auf Android und Windows, Behördenpost aus Wiesbaden zu lese
 
 Behördenpost kostet Zeit und Nerven: Was fordert das Amt? Bis wann? Welche Unterlagen fehlen? Und wie formuliert man die Antwort?
 
-Briefwerk nimmt dir das Suchen, Zuordnen und Formulieren ab – ohne Konto, ohne Cloud und ohne automatischen Versand:
+Briefwerk macht es dir radikal einfach – **fast wie cheaten, nur erlaubt:** 😉
 
-- **Brief fotografieren oder PDF öffnen** – die App liest den Text lokal und zeigt die entscheidende Passage mit Fundstelle.
-- **Frist, Aktenzeichen und zuständiges Amt erkennen** – damit du weißt, worum es geht und was zu tun ist.
-- **Antwort vorbereiten** – mit 19 geführten Vorlagen, passenden Anlagen und Formulierungshilfe.
-- **Selbst prüfen und absenden** – Briefwerk öffnet den Digitalen Briefkasten der Stadt und hilft beim Übernehmen. Absenden tust du selbst.
+- **Ein Foto genügt.** Handy zücken, Brief abfotografieren oder PDF öffnen – die App liest den Text lokal und zeigt die entscheidende Passage mit Fundstelle.
+- **Alle Angaben werden vorbefüllt.** Name, Adresse, Aktenzeichen, Frist und zuständiges Amt stehen schon im Entwurf.
+- **Auch dein Antworttext ist schon da.** 19 Vorlagen führen dich Frage für Frage durch den Entwurf und wählen passende Anlagen vor.
+- **Geführt und kontrolliert digital übergeben.** Briefwerk führt dich Schritt für Schritt in den Digitalen Briefkasten der Stadt. Du prüfst Empfänger und Anlagen und sendest selbst.
+- **Kein Konto, keine Cloud, kein automatischer Versand.**
 
 <div align="center">
-  <img src="docs/funktionen.png" alt="Funktionen: Brief erkennen, 19 Vorlagen, Sprachhilfe, Personenprofile" width="100%">
+  <img src="docs/funktionen.png" alt="Funktionen: Ein Foto genügt, alles vorbefüllt, geführt digital übergeben, Sprachhilfe" width="100%">
 </div>
 
 ## So funktioniert es
 
-1. **Öffnen.** Fotografiere das Schreiben oder importiere ein PDF. Gedrehte oder entzerrte Seiten lassen sich vor dem Speichern kontrollieren.
-2. **Prüfen.** Lies die erkannte Passage neben den Vorschlägen für Person, Aktenzeichen, Frist und Fachbereich. Bei einer Aufforderung zur Mitwirkung kannst du Nachweise nachreichen oder mehr Zeit erbitten.
-3. **Antworten.** Ergänze die Fragen der Vorlage. Prüfe die Formulierung und wähle Anlagen selbst aus. Der fotografierte Eingangsbrief wird nicht automatisch angehängt.
-4. **Übergeben.** Öffne den [Digitalen Briefkasten der Stadt](https://stadtverwaltung.wiesbaden.de:8443/civ.public/start.html?oe=00.00.WI&mode=cc&cc_key=DigitalerBriefkasten). Bestätige das Alter selbst. Tippe bei der Empfängerauswahl auf **Übernehmen**. Wähle **ohne Nutzerkonto**, gehe weiter und tippe bei den Kontaktfeldern erneut auf **Übernehmen**. Fehlende Angaben ergänzt du direkt im Formular.
+1. **Foto machen.** Fotografiere das Schreiben mit dem Handy oder importiere ein PDF – ein Foto genügt. Gedrehte oder entzerrte Seiten lassen sich vor dem Speichern kontrollieren.
+2. **Prüfen.** Lies die erkannte Passage neben den Vorschlägen für Person, Aktenzeichen, Frist und Fachbereich. Viele Angaben sind schon vorbefüllt – du kontrollierst sie. Bei einer Aufforderung zur Mitwirkung kannst du Nachweise nachreichen oder mehr Zeit erbitten.
+3. **Antworten.** Dein Antworttext ist bereits vorbereitet. Ergänze die Fragen der Vorlage, prüfe die Formulierung und wähle Anlagen selbst aus. Der fotografierte Eingangsbrief wird nicht automatisch angehängt.
+4. **Digital übergeben.** Öffne den [Digitalen Briefkasten der Stadt](https://stadtverwaltung.wiesbaden.de:8443/civ.public/start.html?oe=00.00.WI&mode=cc&cc_key=DigitalerBriefkasten). Briefwerk führt dich Schritt für Schritt durch die Übergabe. Bestätige das Alter selbst. Tippe bei der Empfängerauswahl auf **Übernehmen**. Wähle **ohne Nutzerkonto**, gehe weiter und tippe bei den Kontaktfeldern erneut auf **Übernehmen**. Fehlende Angaben ergänzt du direkt im Formular.
 5. **Beleg sichern.** Prüfe Dateien und Empfänger noch einmal. Schon beim Hochladen können Daten an die Stadt übertragen werden. Sende selbst im Portal ab und sichere den Eingangsbeleg. Bei einem unklaren Ausgang erst nachfragen.
 
 | Erkennung mit Fundstelle | Geführte Angaben zum Darlehen |
