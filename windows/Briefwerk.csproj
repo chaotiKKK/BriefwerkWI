@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <OutputType>WinExe</OutputType>
+  <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+  <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  <TargetLatestRuntimePatch>false</TargetLatestRuntimePatch>
+  <UseWindowsForms>true</UseWindowsForms>
+  <SelfContained>true</SelfContained>
+  <PublishSingleFile>false</PublishSingleFile>
+  <AssemblyName>Briefwerk-WI</AssemblyName>
+  <Version>1.1.0</Version>
+  <ImplicitUsings>enable</ImplicitUsings>
+  <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+  <DebugType>none</DebugType>
+  <InvariantGlobalization>false</InvariantGlobalization>
+ </PropertyGroup>
+ <ItemGroup>
+  <KnownFrameworkReference Update="Microsoft.NETCore.App;Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WindowsForms;Microsoft.WindowsDesktop.App.WPF;Microsoft.AspNetCore.App" DefaultRuntimeFrameworkVersion="10.0.16" LatestRuntimeFrameworkVersion="10.0.16"/>
+  <FrameworkReference Update="Microsoft.NETCore.App;Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WindowsForms" RuntimeFrameworkVersion="10.0.16"/>
+  <Reference Include="Microsoft.Web.WebView2.Core"><HintPath>lib/Microsoft.Web.WebView2.Core.dll</HintPath></Reference>
+  <Reference Include="Microsoft.Web.WebView2.WinForms"><HintPath>lib/Microsoft.Web.WebView2.WinForms.dll</HintPath></Reference>
+  <Content Include="lib/WebView2Loader.dll;lib/NOTICE.txt;lib/LICENSE.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+  <EmbeddedResource Include="../app/src/main/assets/*"><LogicalName>Web/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
+ </ItemGroup>
+</Project>
