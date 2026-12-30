@@ -8,8 +8,8 @@
 Briefwerk hilft dir auf Android und Windows, Behördenpost aus Wiesbaden zu lesen, zu verstehen und in wenigen Schritten selbst zu beantworten. Du prüfst alle Angaben und entscheidest selbst über den Versand.
 
 <p align="center">
-  <a href="https://github.com/chaotiKKK/BriefwerkWI/releases/latest/download/Briefwerk-WI.apk"><img src="https://img.shields.io/badge/Android%20APK%20herunterladen-herunterladen-073E3B?style=for-the-badge&logo=android&logoColor=D1F6B6" alt="Android-APK herunterladen"></a>
-  <a href="https://github.com/chaotiKKK/BriefwerkWI/releases/latest/download/Briefwerk-WI-Windows.zip"><img src="https://img.shields.io/badge/Windows%20x64%20herunterladen-herunterladen-073E3B?style=for-the-badge&logo=windows&logoColor=D1F6B6" alt="Windows x64 herunterladen"></a>
+  <a href="https://github.com/chaotiKKK/BriefwerkWI/releases/latest/download/Briefwerk-WI.apk"><img src="https://img.shields.io/badge/Android%20APK-herunterladen-073E3B?style=for-the-badge&logo=android&logoColor=D1F6B6" alt="Android-APK herunterladen"></a>
+  <a href="https://github.com/chaotiKKK/BriefwerkWI/releases/latest/download/Briefwerk-WI-Windows.zip"><img src="https://img.shields.io/badge/Windows%20x64-herunterladen-073E3B?style=for-the-badge&logo=windows&logoColor=D1F6B6" alt="Windows x64 herunterladen"></a>
   <a href="docs/Briefwerk-Flyer-A4.pdf"><img src="https://img.shields.io/badge/Flyer-A4%20drucken-D1F6B6?style=for-the-badge&logo=adobeacrobatreader&logoColor=073E3B" alt="Flyer drucken"></a>
 </p>
 
