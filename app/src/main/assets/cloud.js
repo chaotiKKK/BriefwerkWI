@@ -23,7 +23,7 @@ async function cloudSignIn(){
  }catch(e){notice('Cloud-Anmeldung fehlgeschlagen. Daten bleiben lokal.')}
  return false
 }
-function cloudPayload(){return {drafts:state.drafts,profiles:state.profiles,theme:state.theme,large:state.large,speak:state.speak,auto:state.auto,ts:Date.now()}}
+function cloudPayload(){return {drafts:state.drafts,profiles:state.profiles,baRecords:state.baRecords||[],theme:state.theme,large:state.large,speak:state.speak,auto:state.auto,ts:Date.now()}}
 function toFirestoreValue(v){
  if(v===null||v===undefined)return {nullValue:null};
  if(typeof v==='string')return {stringValue:v};
@@ -61,6 +61,7 @@ async function cloudPull(){
      };
      if(Array.isArray(remote.drafts))state.drafts=mergeArr(state.drafts||[],remote.drafts);
      if(Array.isArray(remote.profiles))state.profiles=mergeArr(state.profiles||[],remote.profiles);
+     if(Array.isArray(remote.baRecords))state.baRecords=mergeArr(state.baRecords||[],remote.baRecords);
      if(remote.theme)state.theme=remote.theme;
      if(typeof remote.large==='boolean')state.large=remote.large;
      if(typeof remote.speak==='boolean')state.speak=remote.speak;

@@ -90,7 +90,7 @@ function voiceCommand(raw){
   const found=buttons().filter(b=>norm((b.querySelector('.grow')?.firstChild?.textContent||b.textContent).replace(/^\d+/,''))===q);
   if(found.length===1)code=found[0].dataset.act
  }
- const allowed=/^(back|scanNew|identityOpen|identityCamera|idscan|identityExisting|identityDoc|camera|photo|open|new|correct|wizard|switch|picker|themes|contacts|cloud|access|deadlines|compose|answer|view|resume|route|template|start|nav|review|attachments|toggle|acceptPage|makepdf|next|prev|nextScan|prevScan|rotate|reset|zoom|addprofile|attachOpen|attachScan|theme|fulltext|compare|finish|inquire|syncNow)(:|$)/;
+ const allowed=/^(back|scanNew|identityOpen|identityCamera|idscan|identityExisting|identityDoc|camera|photo|open|new|correct|wizard|switch|picker|themes|contacts|cloud|ba|baAdd|baEdit|baSave|baDel|access|deadlines|compose|answer|view|resume|route|template|start|nav|review|attachments|toggle|acceptPage|makepdf|next|prev|nextScan|prevScan|rotate|reset|zoom|addprofile|attachOpen|attachScan|theme|fulltext|compare|finish|inquire|syncNow)(:|$)/;
  if(!code||!allowed.test(code)||(['scanner','crop'].includes(scr)&&/^(nav|open|new|deadlines)/.test(code)))return respond('Bitte wähle eine sichtbare Aktion. Senden und Löschen bestätigst du selbst.');
  action(code).catch(()=>notice('Bitte die Aktion manuell prüfen.'));
 }

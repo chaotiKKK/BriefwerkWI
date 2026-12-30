@@ -19,7 +19,9 @@ function change(e){
  if(k==='text'){get(docId).text=value}
  else if(k==='rename')return;
  else if(part==='p')profile[id]=value;
+ else if(part==='ba'){if(!baDraft)baDraft={};baDraft[id]=value;return}
  else{
+  if(!d)return;
   draftTouch();
   if(part==='a')d.answers[id]=value;
   else if(part==='proof'){
@@ -169,6 +171,16 @@ async function action(code){
  case 'theme':state.theme=v;refresh();break;
  case 'about':go('about');break;
  case 'contacts':go('contacts');break;
+ case 'ba':go('ba');break;
+ case 'baAdd':baEditingId='';baDraft={id:uid(),kind:'bescheid',title:'',ref:'',date:'',due:'',amount:'',office:'',note:'',time:Date.now()};go('baEdit');break;
+ case 'baEdit':{const id=v;baEditingId=id;const r=state.baRecords.find(x=>x.id===id);baDraft=r?Object.assign({},r):{id:uid(),kind:'bescheid',title:'',ref:'',date:'',due:'',amount:'',office:'',note:'',time:Date.now()};go('baEdit');break}
+ case 'baSave':{
+  if(!baDraft.title&&!baDraft.ref)return notice('Bitte Bezeichnung oder Aktenzeichen eintragen.');
+  baDraft.id=baDraft.id||uid();baDraft.time=Date.now();
+  const idx=state.baRecords.findIndex(x=>x.id===baDraft.id);
+  if(idx>=0)state.baRecords[idx]=Object.assign({},baDraft);else state.baRecords.push(Object.assign({},baDraft));
+  baEditingId='';baDraft={};persist();scheduleCloud();go('ba');notice('Gespeichert.');break}
+ case 'baDel':{const id=v;ask('Eintrag löschen?','Der Eintrag wird entfernt.','Löschen',()=>{state.baRecords=state.baRecords.filter(x=>x.id!==id);persist();scheduleCloud();refresh()});break}
  case 'cloud':go('cloud');break;
  case 'syncNow':cloudSync(true).catch(()=>{});break;
  case 'cloudOff':state.cloud=Object.assign(cloudState(),{disabled:true,uid:'',idToken:'',refreshToken:''});persist();render();notice('Cloud-Abgleich deaktiviert. Lokale Daten bleiben erhalten.');break;

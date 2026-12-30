@@ -111,3 +111,32 @@ Object.assign(views,{
  finish:()=>title('Eingang dokumentieren')+hint('Das Öffnen des Portals belegt keinen Versand. Bei unklarem Ausgang vor einem neuen Versuch den Eingang prüfen.',true)+field('status','Eigener Versandvermerk',d.status,'Entwurf;Ausgang unklar;Eingang selbst bestätigt')+field('receipt','Eingangsnummer oder Vermerk',d.receipt,'long')+d.proofs.map(id=>get(id)?docRow(get(id)):'').join('')+alt('receipt','Beleg aus Dateien hinzufügen','up')+'<div class="space"></div>'+btn('complete','Vermerk speichern','check')
 });
 Object.assign(views,{contacts:()=>title('Kontakte der Ämter und Dienstleister')+hint('Telefon, E-Mail, Adresse und Öffnungszeiten. Stand 30.12.2026. Bitte im Original prüfen.')+group('Ämter')+offices.map((o,i)=>'<details><summary>'+esc(o)+'</summary>'+routes.map(([of,l],id)=>of===i?contactHtml(contactInfo(id)):'').join('')+'</details>').join('')+group('Dienstleister')+providers.map(p=>'<div class="panel"><h3>'+esc(p.name)+'</h3><small>'+esc(p.category)+'</small>'+(p.phone?'<p>Telefon: <a class="link" href="tel:'+esc(p.phone.replace(/\s/g,''))+'">'+esc(p.phone)+'</a></p>':'')+(p.email?'<p>E-Mail: <a class="link" href="mailto:'+esc(p.email)+'">'+esc(p.email)+'</a></p>':'')+(p.address?'<p>Adresse: '+esc(p.address)+'</p>':'')+(p.hours?'<p>Öffnungszeiten: '+esc(p.hours)+'</p>':'')+(p.web?'<p>Web: <a class="link" href="'+esc(p.web)+'" target="_blank" rel="noopener">'+esc(p.web)+'</a></p>':'')+(p.note?'<small>'+esc(p.note)+'</small>':'')+'</div>').join('')});
+
+let baEditingId='';
+let baDraft={};
+function baKindLabel(k){return k==='bescheid'?'Bescheid':k==='termin'?'Termin':k==='leistung'?'Leistung':'Sonstiges'}
+Object.assign(views,{
+ ba:()=>title('BA-Daten')+hint('Bescheide, Termine und Leistungen der Bundesagentur für Arbeit und des Jobcenters. Bleiben lokal und werden abgeglichen.')+
+ btn('baAdd','Eintrag hinzufügen','plus')+
+ (state.baRecords.length?state.baRecords.slice().sort((a,b)=>(b.due||b.date||'').localeCompare(a.due||a.date||'')).map(r=>
+  '<div class="panel"><div class="spread"><h3>'+esc(r.title||baKindLabel(r.kind))+'</h3><span class="tag">'+esc(baKindLabel(r.kind))+'</span></div>'+
+  (r.ref?'<small>Aktenzeichen/Vorgang: '+esc(r.ref)+'</small>':'')+
+  (r.due?'<p>Frist/Termin: '+esc(r.due)+'</p>':'')+
+  (r.date?'<small>Datum: '+esc(r.date)+'</small>':'')+
+  (r.amount?'<p>Betrag: '+esc(r.amount)+'</p>':'')+
+  (r.office?'<small>Stelle: '+esc(r.office)+'</small>':'')+
+  (r.note?'<small>'+esc(r.note)+'</small>':'')+
+  '<div class="stack"><button class="link" data-act="baEdit:'+r.id+'">Bearbeiten</button><button class="link" data-act="baDel:'+r.id+'">Löschen</button></div></div>').join(''):
+  panel('Noch keine Einträge. Füge Bescheide, Termine oder Leistungen hinzu.')),
+ baEdit:()=>{const r=Object.assign({id:'',kind:'bescheid',title:'',ref:'',date:'',due:'',amount:'',office:'',note:''},state.baRecords.find(x=>x.id===baEditingId)||{},baDraft);
+  return title(baEditingId?'Eintrag bearbeiten':'Neuer Eintrag')+
+  field('ba.kind','Art',r.kind,'bescheid;termin;leistung;sonstiges')+
+  field('ba.title','Bezeichnung',r.title)+
+  field('ba.ref','Aktenzeichen / Vorgangsnummer',r.ref)+
+  grid(field('ba.date','Datum',r.date,'date'),field('ba.due','Frist / Termin',r.due,'date'))+
+  field('ba.amount','Betrag, optional',r.amount)+
+  field('ba.office','Stelle / Amt',r.office)+
+  field('ba.note','Notiz, optional',r.note,'long')+
+  '<div class="stack">'+btn('baSave','Speichern','check')+alt('back','Abbrechen')+'</div>'
+ }
+});
