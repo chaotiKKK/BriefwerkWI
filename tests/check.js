@@ -2,7 +2,7 @@ const vm=require('vm'),fs=require('fs'),assert=require('assert/strict');
 const p=__dirname+'/../app/src/main/assets/';
 const dom={},log=[];
 const context=vm.createContext({console,assert,log,btoa,atob,setTimeout,clearTimeout,window:{scrollTo(){},addEventListener(){}}, Device:{load:()=>'{}',save:()=>true,request:(k,v)=>log.push(k)},document:{documentElement:{dataset:{}},addEventListener(){},querySelector:k=>dom[k]??={dataset:{},style:{}}}});
-for(const f of ['logic','templates','art','scan','ui','screens','access','profile-scan','live','actions'])vm.runInContext(fs.readFileSync(p+f+'.js','utf8'),context,{filename:f+'.js'});
+for(const f of ['logic','templates','art','scan','ui','screens','access','profile-scan','live','cloud','actions'])vm.runInContext(fs.readFileSync(p+f+'.js','utf8'),context,{filename:f+'.js'});
 context.letter=fs.readFileSync(process.argv[2]+'.txt','utf8');
 vm.runInContext('('+function(){
  assert.equal(addressFromText('PERSONALAUSWEIS\nName / Surname / Nom\nMUSTERFRAU\nVornamen / Given names\nERIKA\nGeburtsdatum\n01.01.2000').last,'MUSTERFRAU');

@@ -104,7 +104,7 @@ sealed partial class Brief : Form {
  async void Serve(object sender,CoreWebView2WebResourceRequestedEventArgs e){
    using var def=e.GetDeferral();
    try{
-    if(!e.Request.Uri.StartsWith(Local,StringComparison.Ordinal))throw new IOException();
+    if(!e.Request.Uri.StartsWith(Local,StringComparison.Ordinal)){def.Complete();return;}
     var path=new Uri(e.Request.Uri).AbsolutePath.TrimStart('/');
     string mime=Path.GetExtension(path) switch {".js"=>"application/javascript; charset=utf-8",".html"=>"text/html; charset=utf-8",".txt"=>"text/plain; charset=utf-8",".css"=>"text/css; charset=utf-8",_=>"application/octet-stream"};
     Stream data;

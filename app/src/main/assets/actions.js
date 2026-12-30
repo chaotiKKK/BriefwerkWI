@@ -169,6 +169,9 @@ async function action(code){
  case 'theme':state.theme=v;refresh();break;
  case 'about':go('about');break;
  case 'contacts':go('contacts');break;
+ case 'cloud':go('cloud');break;
+ case 'syncNow':cloudSync(true).catch(()=>{});break;
+ case 'cloudOff':state.cloud=Object.assign(cloudState(),{disabled:true,uid:'',idToken:'',refreshToken:''});persist();render();notice('Cloud-Abgleich deaktiviert. Lokale Daten bleiben erhalten.');break;
  case 'licence':
   go('licence');$('#license').textContent=await (await fetch('Notices.txt')).text()+'\n\n'+await (await fetch('Apache.txt')).text();break;
  case 'back':goBack();break;
